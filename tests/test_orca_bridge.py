@@ -172,3 +172,19 @@ def test_declined_record_never_becomes_an_instruction_later(board, monkeypatch):
     assert tasks(read(board))["V1"]["state"] == "blocked"
     assert apply(board, "Lead", premature)
     assert bridge.sync(board, config) == (0, [], [])
+
+
+def test_cli_show_scope(board, capsys, monkeypatch):
+    doc = read(board)
+    tasks(doc)["W1"]["refs"].append("Q3")
+    board.write_text(json.dumps(doc))
+    args = ["bridge", "show", str(board)]
+    monkeypatch.setattr("sys.argv", args + ["--current"])
+    bridge.main()
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[1].endswith("scope current")
+    assert lines[2].endswith("[stages=1,2]")
+    assert [row.split()[0] for row in lines[2:]] == ["W1", "C1", "V1", "S1"]
+    monkeypatch.setattr("sys.argv", args)
+    bridge.main()
+    assert "E1 0 Engineering later" in capsys.readouterr().out

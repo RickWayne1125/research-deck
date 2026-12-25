@@ -79,8 +79,9 @@ Use a trusted config and bots on a single-user host. The names and CLI role argu
 attribution, not an OS security boundary. A user or program with write access can change the file.
 
 Use the local report command as the primary handoff for every transition. The preview is a fallback.
-Give each role the following instructions, substituting the project code and task information from
-`python3 -m orca.bridge show "$board"`.
+Give each role the following instructions. Substitute the project code and task information from
+`python3 -m orca.bridge show "$board" --current` for a stage report. Omit `--current` for the entire paper.
+A task shared across stages appears once and lists every linked stage.
 
 > For authorized roadmap work only, record the transition with the local report command.
 > If the command is unavailable, put one short progress line at the very start of your assistant response,

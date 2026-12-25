@@ -181,6 +181,8 @@ def main():
         if name == "init":
             sub.add_argument("--outline", type=Path)
             sub.add_argument("--title", default="Paper roadmap")
+        if name == "show":
+            sub.add_argument("--current", action="store_true", help="Only tasks linked to the current stage")
         if name == "report":
             sub.add_argument("role", choices=ROLES)
             sub.add_argument("record")
@@ -199,8 +201,15 @@ def main():
     elif args.cmd == "show":
         board = read(args.board)
         print(board["title"], board["project"], board["updated"])
+        current = board["current"]
+        stages = {story["key"]: story["stage"] for story in board["stories"]}
+        print("Current stage", current + 1, board["stages"][current]["title"], "| scope", "current" if args.current else "all")
         for t in board["tasks"]:
-            print(t["key"], t["seq"], t["owner"], t["state"], t["title"])
+            linked = {stages[key] for key in t["refs"]}
+            if args.current and current not in linked:
+                continue
+            labels = ",".join(str(i + 1) for i in sorted(linked))
+            print(t["key"], t["seq"], t["owner"], t["state"], t["title"], f"[stages={labels}]")
     elif args.cmd == "report":
         print("Updated" if apply(args.board, args.role, args.record) else "Already applied")
     else:
