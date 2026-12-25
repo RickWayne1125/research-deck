@@ -15,6 +15,15 @@ Chinese and English UI.
 稿件、实验和代码。界面支持中文和英文。
 
 
+## Orca
+
+[Install the Orca roadmap](orca/README.md) to follow a paper's questions, tasks and evidence in a desktop tab
+or in the paired mobile browser. Start with a fictional study or import a synced outline. Four persistent bots
+can report progress locally, with separate review and Lead sign-off.
+
+[Orca 插件与配对手机视图](orca/README.md)支持从已有提纲生成路线图，按论文主线查看写作、代码、实验、绘图和调研任务。
+可选的本机服务能同步四个 Bot 的进度，复核和结项分开记录。
+
 ## What it does
 
 | View | |

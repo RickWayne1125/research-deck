@@ -11,3 +11,14 @@ __pycache__/
 
 # the documentation site (mkdocs build)
 site/
+
+# Local agents, paper state and companion settings
+/.claude/
+/.orca/
+.research/
+.env
+.env.*
+*.local.json
+*.roadmap.json
+*.roadmap.json.lock
+*.roadmap.json.declined*

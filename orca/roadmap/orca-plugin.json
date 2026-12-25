@@ -1,0 +1,25 @@
+{
+  "manifestVersion": 2,
+  "id": "research-deck",
+  "name": "Research Deck · Roadmap",
+  "version": "0.1.1",
+  "description": "A live paper roadmap with questions, dependencies, work and evidence.",
+  "engines": {
+    "orca": ">=1.4.322"
+  },
+  "execution": "sandboxed-ui",
+  "pluginApi": 1,
+  "contributes": {
+    "customEditors": [
+      {
+        "id": "roadmap",
+        "title": "Research Roadmap",
+        "entry": "editor.html",
+        "extensions": [
+          ".roadmap.json"
+        ],
+        "priority": "default"
+      }
+    ]
+  }
+}
