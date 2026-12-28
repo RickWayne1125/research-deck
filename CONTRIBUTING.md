@@ -33,6 +33,7 @@ CI runs these on every pull request and on `main`; run them before you push.
 | Python lint | `.venv/bin/ruff check .` |
 | Python tests | `.venv/bin/python -m pytest -q` |
 | TypeScript (strict, no unused code) | `(cd web && pnpm typecheck)` |
+| Orca (Node.js 22+) | `node --test tests/orca-*.test.cjs tests/orca-*.test.mjs` |
 | Web tests | `(cd web && pnpm test)` |
 | Web build | `(cd web && pnpm exec vite build)` |
 | Documentation | `.venv/bin/mkdocs build --strict` |

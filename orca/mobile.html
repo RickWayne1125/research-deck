@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Research Deck · Roadmap</title>
 <link rel="stylesheet" href="view.css">
+<link rel="stylesheet" href="controls.css">
 </head>
 <body>
-<div id="notice" role="status" hidden></div>
-<div id="app"></div>
-<script src="view.js"></script>
-<script src="mobile.js"></script>
+<div id="notice" role="status">正在载入 Roadmap… 若未显示，请刷新页面。</div>
+<main id="device"></main><dialog id="dialog"></dialog><div id="message" role="status"></div>
+<button id="back" class="btn" data-do="return" hidden>← Roadmap</button><div id="app" hidden></div>
+<script src="deck.js"></script>
 </body>
 </html>

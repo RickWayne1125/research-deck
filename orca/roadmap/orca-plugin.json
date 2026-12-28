@@ -1,13 +1,13 @@
 {
   "manifestVersion": 2,
   "id": "research-deck",
-  "name": "Research Deck · Roadmap",
-  "version": "0.1.1",
-  "description": "A live paper roadmap with questions, dependencies, work and evidence.",
+  "name": "Research Deck \u00b7 Roadmap",
+  "version": "0.5.0",
+  "description": "Paper roadmap for Research Lead and Engineering. Use Research Collaborator for discussion, debate, cross-validation and independent review.",
   "engines": {
     "orca": ">=1.4.322"
   },
-  "execution": "sandboxed-ui",
+  "execution": "trusted-worker",
   "pluginApi": 1,
   "contributes": {
     "customEditors": [
@@ -21,5 +21,6 @@
         "priority": "default"
       }
     ]
-  }
+  },
+  "main": "worker.mjs"
 }

@@ -136,7 +136,7 @@ def transition(items, t, role, action, version, evidence):
     raise ValueError("Role, dependencies or state do not allow this action")
 
 
-def apply(path, role, text):
+def apply(path, role, text, *, guard=None):
     """Return True for a new event. Reject stale, conflicting or incomplete records."""
     match = WIRE.match(text)
     if not match or role not in ROLES:
@@ -157,12 +157,16 @@ def apply(path, role, text):
         t = items[key]
         if int(seq) != t["seq"]:
             raise ValueError("Stale sequence")
+        if doc.get("twoBots") and guard is None:
+            raise ValueError("Use the two-Home reporting adapter")
+        trace = guard(doc,t,action,version) if guard else {}
         state = transition(items, t, role, action, version, evidence)
         at = now()
         t.update(state=state, note=note, seq=t["seq"] + 1)
         doc.update(revision=doc["revision"] + 1, updated=at)
         doc["events"].append(
             {
+                **trace,
                 "id": eid,
                 "at": at,
                 "role": role,

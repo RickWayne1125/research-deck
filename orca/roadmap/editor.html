@@ -5,11 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Research Deck · Roadmap</title>
 <link rel="stylesheet" href="view.css">
+<link rel="stylesheet" href="controls.css">
 </head>
 <body>
 <div id="notice" role="status" hidden></div>
-<div id="app"></div>
+<main id="device"></main><dialog id="dialog"></dialog><div id="message" role="status"></div>
+<button id="back" class="btn" data-do="return" hidden>← Roadmap</button><div id="app" hidden></div>
 <script src="view.js"></script>
+<script src="dag.js"></script>
+<script src="controls.js"></script>
 <script src="editor.js"></script>
 </body>
 </html>

@@ -63,6 +63,9 @@ jobs:
           cache-dependency-path: web/pnpm-lock.yaml
       - name: Install
         run: pnpm install --frozen-lockfile
+      - name: Orca roadmap, worker and theme tests
+        working-directory: .
+        run: node --test tests/orca-*.test.cjs tests/orca-*.test.mjs
       - name: Type check (strict, no unused code)
         run: pnpm typecheck
       - name: Tests (vitest)

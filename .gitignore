@@ -20,5 +20,5 @@ site/
 .env.*
 *.local.json
 *.roadmap.json
-*.roadmap.json.lock
-*.roadmap.json.declined*
+*.roadmap.json.*
+*.local.json.*

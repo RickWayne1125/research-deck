@@ -17,12 +17,16 @@ Chinese and English UI.
 
 ## Orca
 
-[Install the Orca roadmap](orca/README.md) to follow a paper's questions, tasks and evidence in a desktop tab
-or in the paired mobile browser. Start with a fictional study or import a synced outline. Four persistent bots
-can report progress locally, with separate review and Lead sign-off.
+[Set up Research Deck for Orca](orca/README.md) from this repository. The roadmap plugin is version 0.5.0.
+Open a fictional study or import a synced outline. Follow a claim through its evidence and tasks,
+then inspect dependencies across stages. The desktop editor and the paired browser use the same board.
 
-[Orca 插件与配对手机视图](orca/README.md)支持从已有提纲生成路线图，按论文主线查看写作、代码、实验、绘图和调研任务。
-可选的本机服务能同步四个 Bot 的进度，复核和结项分开记录。
+You can explore the sample without any bots. For a live project, opt into Bot Items and supervised Workers
+to edit tasks, launch work or interrupt a run. Choose [two persistent bots](orca/README.md#two-persistent-bots)
+or four, and configure cross-model discussion and independent review locally.
+
+[Orca 插件与配对浏览器](orca/README.md)支持从论文提纲生成路线图，查看写作、代码、实验、绘图和调研任务的依赖。
+示例无需绑定项目。按需接入 Bot Items 和 Worker 后，可编辑、启动和中断任务。支持双 Bot 和四 Bot 两种分工。
 
 ## What it does
 

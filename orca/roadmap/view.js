@@ -94,11 +94,40 @@
   function uniq(list) { var seen = {}, out = []; list.forEach(function (v) { if (!seen['$' + v]) { seen['$' + v] = 1; out.push(v); } }); return out; }
   function strs(x) { return uniq(arr(x).map(str).filter(function (s) { return s !== ''; })); }
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function providerName(id) { return id === 'codex' ? 'Codex' : id === 'claude' ? 'Claude' : ''; }
+  function ownerLabel(m, name, provider, defaultProvider) {
+    var preferred = m.twoBots && providerName(defaultProvider);
+    var current = providerName(provider);
+    var zh = m.lang === 'zh';
+    if (!preferred) return name + ' · ' + (current || (zh ? '跟随 Home' : 'follows Home'));
+    var recent = current && current !== preferred ? (zh ? ' · 最近会话 ' : ' · last session ') + current : '';
+    return name + (zh ? ' · 默认 ' : ' · default ') + preferred + recent;
+  }
+  function eventRole(m, e) {
+    if (!m.twoBots || e.reviewMode !== 'review' || e.collaborator !== 'Research Collaborator') return str(e.role);
+    return [e.collaborator, m.lang === 'zh' ? '独立审阅' : 'Independent review', providerName(e.reviewedBy)].filter(Boolean).join(' · ');
+  }
 
   function normalize(raw) {
     var d = raw && typeof raw === 'object' ? raw : {};
     var m = { lang: d.lang === 'zh' ? 'zh' : 'en' };
     m.T = TEXT[m.lang];
+    m.twoBots = d.twoBots === true && !d.standalone;
+    if (m.twoBots || (d.collaborationEnabled === true && !d.standalone)) {
+      m.T = Object.assign({}, m.T, { owners: {
+        Research: ownerLabel(m, 'Research Lead', d.leadProvider, d.leadDefaultProvider),
+        Engineering: m.twoBots ? ownerLabel(m, 'Engineering', d.engineeringProvider, d.engineeringDefaultProvider) : 'Engineering'
+      } });
+      m.reviewer = m.lang === 'zh' ? '按实际作者跨模型独立审阅，使用新会话' : 'Fresh review by the other provider based on actual authorship';
+      if (m.twoBots) {
+        m.reviewer = m.lang === 'zh'
+          ? 'Research Collaborator · review。按实际作者选另一家模型，排除参与设计或执行的 Worker。同题复审优先续接独立审阅会话，盲审另开。'
+          : 'Research Collaborator · review. Use the other provider based on actual authorship. Exclude workers who helped design or implement the work. Resume independent reviews of the same topic. Start fresh for blind review.';
+        m.modes = m.lang === 'zh'
+          ? { discuss: '讨论', 'cross-validate': '交叉验证', debate: '反方辩论', review: '独立审阅' }
+          : { discuss: 'Discussion', 'cross-validate': 'Cross-validation', debate: 'Debate', review: 'Independent review' };
+      }
+    }
     m.title = str(d.title); m.revision = str(d.revision); m.updated = str(d.updated); m.summary = str(d.summary).trim();
     m.stages = arr(d.stages).map(function (s, i) { s = s || {}; return { i: i, title: str(s.title), goal: str(s.goal) }; });
     var cur = Math.floor(Number(d.current));
@@ -129,8 +158,18 @@
       var n = {
         key: key, title: str(t.title), kind: str(t.kind), refs: strs(t.refs), state: state, owner: str(t.owner),
         accept: str(t.accept), src: str(t.src), explicit: t.explicit === true, needs: strs(t.needs).filter(function (k) { return k !== key; }),
-        note: str(t.note), evidence: str(t.evidence), version: str(t.version)
+        note: str(t.note), evidence: str(t.evidence), version: str(t.version),
+        nativeOwner: m.reviewer && t.native ? str(t.native.role) || str(t.owner) : '',
+        collaboration: d.collaborationEnabled === true && m.reviewer && t.collaboration ? str(t.collaboration.status) : '',
+        mode: m.modes && t.collaboration && own(m.modes, t.collaboration.mode) ? m.modes[t.collaboration.mode] : '',
+        workerDefault: m.twoBots && (t.kind === 'Writing' || t.kind === 'Visualization') ? 'Claude' : ''
       };
+      if (t.native && t.native.archived === true) {
+        n.nativeOwner = m.lang === 'zh' ? '已归档 · 只读' : 'Archived · read only';
+        n.workerDefault = '';
+      } else if (m.twoBots && (n.nativeOwner === 'Lead' || n.nativeOwner === 'Research')) {
+        n.nativeOwner = 'Research Lead';
+      }
       var prev = m.taskBy[key];
       if (prev) {
         var refs = uniq(prev.refs.concat(n.refs)), needs = uniq(prev.needs.concat(n.needs));
@@ -143,7 +182,7 @@
 
     m.events = arr(d.events).map(function (e) {
       e = e || {};
-      return { id: str(e.id), at: str(e.at), role: str(e.role), task: str(e.task), action: str(e.state || e.action), note: str(e.note), version: str(e.version), evidence: str(e.evidence) };
+      return { id: str(e.id), at: str(e.at), role: eventRole(m, e), task: str(e.task), action: str(e.state || e.action), note: str(e.note), version: str(e.version), evidence: str(e.evidence) };
     });
 
     m.tasks.forEach(function (t) {
@@ -450,10 +489,13 @@
 
   function taskRow(m, T, t) {
     var open = !!ui.tasks[t.key], id = 'rm-b' + (++uid);
+    var status = m.lang === 'zh' ? { queued: '协作排队中', sent: '协作待回报', uncertain: '协作待核实', blocked: '协作受阻', complete: '协作已完成' } :
+      { queued: 'Collaboration queued', sent: 'Awaiting response', uncertain: 'Delivery uncertain', blocked: 'Collaboration blocked', complete: 'Collaboration complete' };
     var wrap = attr(h('div', 'rm-task g-' + t.group + (open ? ' open' : '')), { 'data-anchor': 'task:' + t.key });
     var meta = h('span', 'rm-meta', [
       kindTag(t.kind),
       t.owner ? h('span', null, T.owners[t.owner] || t.owner) : null,
+      own(status, t.collaboration) ? h('span', null, [t.mode, status[t.collaboration]].filter(Boolean).join(' · ')) : null,
       h('span', 'mono', t.key),
       t.unmet.length ? h('span', 'rm-waits', fill(T.waitsOn, { n: t.unmet.length })) : null
     ]);
@@ -470,6 +512,9 @@
     if (t.evidence) body.appendChild(field(T.evidence, t.evidence, 'ev'));
     add(body, dl([
       [T.owner, t.owner ? (T.owners[t.owner] || t.owner) : ''],
+      [m.lang === 'zh' ? '原生条目' : 'Native Item', t.nativeOwner],
+      [m.lang === 'zh' ? '默认 Worker' : 'Default worker', t.workerDefault],
+      [m.lang === 'zh' ? '交叉审查' : 'Review', m.reviewer || ''],
       [T.src, t.src, 'mono'],
       [T.needs, chips(t.needs.map(taskChip))],
       [T.refs, chips(t.refs.map(storyChip))],
